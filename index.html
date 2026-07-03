@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Matthew Virata EA6</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,Helvetica,sans-serif;
+}
+
+body{
+    background:#cfddee;
+    padding:30px;
+}
+
+.container{
+    width:700px;
+    margin:auto;
+    background:rgb(231, 212, 212);
+    padding:25px;
+    border-radius:10px;
+    box-shadow:0 0 15px rgba(0,0,0,.2);
+}
+
+h1{
+    text-align:center;
+    margin-bottom:20px;
+}
+
+input,select{
+    width:100%;
+    padding:10px;
+    margin:8px 0;
+}
+
+button{
+    padding:12px;
+    width:100%;
+    border:none;
+    background:royalblue;
+    color:white;
+    font-size:17px;
+    cursor:pointer;
+    border-radius:5px;
+}
+
+button:hover{
+    background:#003cb3;
+}
+
+.result{
+    margin-top:20px;
+    padding:20px;
+    background:#f5f5f5;
+    border-radius:8px;
+}
+
+.highlight{
+    color:green;
+    font-weight:bold;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:15px;
+}
+
+table,th,td{
+    border:1px solid rgb(199, 186, 186);
+}
+
+th,td{
+    padding:8px;
+    text-align:center;
+}
+
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+<h1 id="title">BMI Calculator</h1>
+
+<input type="text" id="Name" placeholder="Your Name">
+
+<input type="text" id="Age" placeholder="Your Age">
+
+<input type="number" id="height" placeholder="Your Height (cm) / (inches)">
+
+<input type="number" id="weight" placeholder="Your Weight (kg) / (lb)">
+
+<h4>Select Sex</h4>
+<select id="gender">
+<option value="Male">Male</option>
+<option value="Female">Female</option>
+</select>
+
+<h4>In what Units?</h4>
+<select id="status">
+<option value="Metric Unit">Metric</option>
+<option value="US Unit">US Units</option>
+</select>
+
+<button onclick="computePayroll()">Compute BMI</button>
+
+<div class="result" id="output">
+
+<h2>BMI Summary</h2>
+
+</div>
+
+</div>
+
+<script>
+
+function computePayroll(){
+
+// getElementById()
+
+let name=document.getElementById("Name").value;
+let age=document.getElementById("Age").value;
+let height=document.getElementById("height").value;
+let weight=document.getElementById("weight").value;
+let gender=document.getElementById("gender").value;
+let status=document.getElementById("status").value;
+
+// Validation
+
+if(name=="" || height=="" || weight==""){
+    alert("Complete all fields first!");
+    return;
+}
+
+
+let heightM = height / 100
+
+let bmi = 0 
+
+let finalHeight
+let finalWeight
+if(status=="Metric Unit"){
+    bmi = weight / (heightM * heightM)
+    finalHeight = height + " cm"
+    finalWeight = weight + " kg"
+}
+else if(status=="US Unit"){
+    bmi = 703 * weight / (height * height)
+    finalHeight = height + " inches"
+    finalWeight = weight + " lb"
+}
+
+let category
+if (bmi < 18.5) {
+    category = "Underweight"
+} else if (bmi <= 24.99) {
+    category = "Normal Weight"
+} else if (bmi <= 29.99) {
+    category = "Overweight"
+} else {
+    category = "Obesity"
+}
+
+
+
+
+// querySelector()
+
+document.querySelector("#title").textContent="BMI Successfully Computed";
+
+// querySelectorAll()
+
+let inputs=document.querySelectorAll("input");
+
+inputs.forEach(function(box){
+    box.style.background="#ffffdd";
+});
+
+// getElementsByClassName()
+
+let result=document.getElementsByClassName("result")[0];
+
+// innerHTML
+
+result.innerHTML="";
+
+// createElement()
+
+let heading=document.createElement("h2");
+
+heading.textContent="Your BMI";
+
+heading.setAttribute("class","highlight");
+
+// appendChild()
+
+result.appendChild(heading);
+
+// create Table
+
+let table=document.createElement("table");
+
+table.innerHTML=`
+
+<tr>
+<td>Name</td>
+<td>${name}</td>
+</tr>
+
+<tr>
+<td>Age</td>
+<td>${age}</td>
+</tr>
+
+<tr>
+<td>Height</td>
+<td>${finalHeight}</td>
+</tr>
+
+<tr>
+<td>Weight</td>
+<td>${finalWeight}</td>
+</tr>
+
+<tr>
+<td>Gender</td>
+<td>${gender}</td>
+</tr>
+
+<tr>
+<td>What Unit Used</td>
+<td>${status}</td>
+</tr>
+
+
+<tr>
+<td>BMI</td>
+<td>${bmi.toFixed(2)}</td>
+</tr>
+
+<tr>
+<td>You are...</td>
+<td>${category}</td>
+</tr>
+
+
+`;
+
+recordSubmission({name, age, finalHeight, finalWeight, gender, status, bmi, category});
+
+result.appendChild(table);
+
+
+// getElementsByTagName()
+
+let cells=document.getElementsByTagName("tr");
+
+for(let i=0;i<cells.length;i++){
+
+    if(i%2==1){
+        cells[i].style.fontWeight="bold";
+    }
+
+}
+
+// removeChild()
+
+let oldParagraph=document.querySelector(".note");
+
+if(oldParagraph!=null){
+    result.removeChild(oldParagraph);
+}
+
+// createElement()
+
+let note=document.createElement("p");
+
+note.textContent="BMI generated successfully.";
+
+note.setAttribute("class","note");
+
+result.appendChild(note);
+
+}
+
+
+function recordSubmission(record) {
+ fetch('https://script.google.com/macros/s/AKfycbxDFOrd7-4CoZd3dzhs44ajitk3XVyT0-j_4bloqfQrW8NPa8SK-8LBC8poapAodEBiRQ/exec', {
+ method: 'POST',
+ body: JSON.stringify(record)
+ }).catch(err => console.error('Could not record submission:', err));
+}
+
+</script>
+
+</body>
+</html>
+
